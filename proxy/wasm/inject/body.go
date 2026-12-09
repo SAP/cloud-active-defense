@@ -176,11 +176,7 @@ func (i *injecterBody) relevantRequest_request(httpReqUrl string) (bool, error) 
   if i.curFilter.Compiled.InjectInRequest != nil {
     return i.curFilter.Compiled.InjectInRequest.MatchString(httpReqUrl), nil
   }
-	regEx, err := regexp.Compile(regexVal)
-	if err != nil {
-		return false, err
-	}
-	return regEx.MatchString(httpReqUrl), nil
+  return false, nil
 }
 
 func (i *injecterBody) relevantRequest_response(httpReqUrl string) (bool, error) {
@@ -191,11 +187,7 @@ func (i *injecterBody) relevantRequest_response(httpReqUrl string) (bool, error)
   if i.curFilter.Compiled.InjectInResponse != nil {
     return i.curFilter.Compiled.InjectInResponse.MatchString(httpReqUrl), nil
   }
-	regEx, err := regexp.Compile(regexVal)
-	if err != nil {
-		return false, err
-	}
-	return regEx.MatchString(httpReqUrl), nil
+  return false, nil
 }
 
 func (i *injecterBody) injectDecoyInResponse() error {

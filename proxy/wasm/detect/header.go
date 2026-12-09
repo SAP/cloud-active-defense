@@ -244,17 +244,7 @@ func (d *detectHeader) relevantRequest() (bool, error) {
   if d.curFilter.Compiled.DetectInRequest != nil {
     return d.curFilter.Compiled.DetectInRequest.MatchString(d.headers[":path"]), nil
   }
-  regEx, err := regexp.Compile(d.curFilter.Detect.Seek.InRequest)
-  if err != nil {
-    return false, err
-  }
-
-  httpReqUrl := d.headers[":path"]
-  res := regEx.MatchString(httpReqUrl)
-  if !res {
-    if config_proxy.Debug { proxywasm.LogWarnf("{\"type\": \"debug\", \"content\": \"Path does not match: %s != %s\"}", httpReqUrl, d.curFilter.Detect.Seek.InRequest) } //debug
-  }
-  return res, nil
+  return false, nil
 }
 
 func (d *detectHeader) relevantResponse() (bool, error) {
@@ -264,19 +254,7 @@ func (d *detectHeader) relevantResponse() (bool, error) {
   if d.curFilter.Compiled.DetectInResponse != nil {
     return d.curFilter.Compiled.DetectInResponse.MatchString(d.request.Headers[":path"]), nil
   }
-  regEx, err := regexp.Compile(d.curFilter.Detect.Seek.InResponse)
-  if err != nil {
-    return false, err
-  }
-
-  httpResUrl := d.request.Headers[":path"]
-  res := regEx.MatchString(httpResUrl)
-  if !res {
-    if config_proxy.Debug { proxywasm.LogWarnf("{\"type\": \"debug\", \"content\": \"Path does not match: %s != %s\"}", httpResUrl, d.curFilter.Detect.Seek.InResponse) } //debug
-  }else{
-    if config_proxy.Debug { proxywasm.LogWarnf("{\"type\": \"debug\", \"content\": \"Path does match: %s != %s\"}", httpResUrl, d.curFilter.Detect.Seek.InResponse) } //debug
-  }
-  return res, nil
+  return false, nil
 }
 
 func (d *detectHeader) detectCookie(alertInfos *map[string]string) (error, bool) {

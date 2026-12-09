@@ -24,6 +24,7 @@ import (
 // plugin tick period, config is reread every tick
 const tickMilliseconds uint32 = 1000
 const maxBodyBytes = 1 * 1024 * 1024 // 1 MB body size cap
+const maxPostponedSize = 256         // max throttled requests queued, drop oldest beyond this
 var throttleTickMilliseconds int = 0
 var throttleLoop int = 0
 var updateBlocklist, updateThrottleList []map[string]string
@@ -487,6 +488,10 @@ func (ctx *httpContext) OnHttpResponseHeaders(numHeaders int, endOfStream bool) 
 
   property := block.IsThrottled(throttlelist, ctx.request.Headers, ctx.request.Cookies, ctx.config.Config.Alert)
   if property != "" {
+    if len(ctx.pluginCtx.postponed) >= maxPostponedSize {
+      proxywasm.LogWarnf("{\"type\": \"system\", \"content\": \"postponed queue full (%d), dropping oldest throttled request\"}", maxPostponedSize)
+      ctx.pluginCtx.postponed = ctx.pluginCtx.postponed[1:]
+    }
     ctx.pluginCtx.postponed = append(ctx.pluginCtx.postponed, ctx.contextID)
     splitProperty := strings.Split(property, "-")
     if len(splitProperty) == 2 {
