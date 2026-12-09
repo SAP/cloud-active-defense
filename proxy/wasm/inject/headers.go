@@ -471,11 +471,7 @@ func (i *injectHeader) isRelevantPathResponse() (bool, error) {
   if i.curFilter.Compiled.InjectInResponse != nil {
     return i.curFilter.Compiled.InjectInResponse.MatchString(i.request.Headers[":path"]), nil
   }
-	regEx, err := regexp.Compile(i.curFilter.Inject.Store.InResponse)
-	if err != nil {
-		return false, err
-	}
-	return regEx.MatchString(i.request.Headers[":path"]), nil
+  return false, nil
 }
 
 func (i *injectHeader) isRelevantPathRequest() (bool, error) {
@@ -485,11 +481,7 @@ func (i *injectHeader) isRelevantPathRequest() (bool, error) {
   if i.curFilter.Compiled.InjectInRequest != nil {
     return i.curFilter.Compiled.InjectInRequest.MatchString(i.headers[":path"]), nil
   }
-	regEx, err := regexp.Compile(i.curFilter.Inject.Store.InRequest)
-	if err != nil {
-		return false, err
-	}
-	return regEx.MatchString(i.headers[":path"]), nil
+  return false, nil
 }
 
 func (i *injectHeader) storeMethodCharacter() error {
@@ -558,10 +550,15 @@ func (i *injectHeader) storeMethodBefore() error {
   if regexVal == "" {
     return fmt.Errorf("inject.store.at.property can not be empty")
   }
-	regExp, err := regexp.Compile(regexVal)
-	if err != nil {
-		return fmt.Errorf("store.at.method: before, property \"%s\" is not a valid regex: %s", i.curFilter.Inject.Store.At.Property, err.Error())
-	}
+  var regExp *regexp.Regexp
+  if i.curFilter.Compiled.InjectAtProperty != nil {
+    regExp = i.curFilter.Compiled.InjectAtProperty
+  } else {
+    regExp, err = regexp.Compile(regexVal)
+    if err != nil {
+      return fmt.Errorf("store.at.method: before, property \"%s\" is not a valid regex: %s", i.curFilter.Inject.Store.At.Property, err.Error())
+    }
+  }
 
 	matchPosition := regExp.FindStringIndex(i.headerContent)
 	if len(matchPosition) == 2 { // found match
@@ -578,16 +575,17 @@ func (i *injectHeader) storeMethodAfter() error {
   if regexVal == "" {
     return fmt.Errorf("inject.store.at.property can not be empty")
   }
-	regExp, err := regexp.Compile(regexVal)
-	if err != nil {
-		return fmt.Errorf("store.at.method: before, property \"%s\" is not a valid regex: %s", i.curFilter.Inject.Store.At.Property, err.Error())
-	}
-
-  regexVal = i.headerContent
-  if regexVal == "" {
-    return fmt.Errorf("inject.store.at.property can not be empty")
+  var regExp *regexp.Regexp
+  if i.curFilter.Compiled.InjectAtProperty != nil {
+    regExp = i.curFilter.Compiled.InjectAtProperty
+  } else {
+    regExp, err = regexp.Compile(regexVal)
+    if err != nil {
+      return fmt.Errorf("store.at.method: before, property \"%s\" is not a valid regex: %s", i.curFilter.Inject.Store.At.Property, err.Error())
+    }
   }
-	matchPosition := regExp.FindStringIndex(regexVal)
+
+	matchPosition := regExp.FindStringIndex(i.headerContent)
 	if len(matchPosition) == 2 { // found match
 		i.headerContent = i.headerContent[0:matchPosition[1]] + i.injectString + i.headerContent[matchPosition[1]:]
 	}
@@ -603,10 +601,15 @@ func (i *injectHeader) storeMethodReplace() error {
   if regexVal == "" {
     return fmt.Errorf("inject.store.at.property can not be empty")
   }
-	regExp, err := regexp.Compile(regexVal)
-	if err != nil {
-		return fmt.Errorf("store.at.method: before, property \"%s\" is not a valid regex: %s", i.curFilter.Inject.Store.At.Property, err.Error())
-	}
+  var regExp *regexp.Regexp
+  if i.curFilter.Compiled.InjectAtProperty != nil {
+    regExp = i.curFilter.Compiled.InjectAtProperty
+  } else {
+    regExp, err = regexp.Compile(regexVal)
+    if err != nil {
+      return fmt.Errorf("store.at.method: before, property \"%s\" is not a valid regex: %s", i.curFilter.Inject.Store.At.Property, err.Error())
+    }
+  }
 
 	matchPosition := regExp.FindStringIndex(i.headerContent)
 	if len(matchPosition) == 2 { // found match
@@ -624,10 +627,15 @@ func (i *injectHeader) storeMethodAlways() error {
   if regexVal == "" {
     return fmt.Errorf("inject.store.at.property can not be empty")
   }
-	regExp, err := regexp.Compile(regexVal)
-	if err != nil {
-		return fmt.Errorf("store.at.method: before, property \"%s\" is not a valid regex: %s", i.curFilter.Inject.Store.At.Property, err.Error())
-	}
+  var regExp *regexp.Regexp
+  if i.curFilter.Compiled.InjectAtProperty != nil {
+    regExp = i.curFilter.Compiled.InjectAtProperty
+  } else {
+    regExp, err = regexp.Compile(regexVal)
+    if err != nil {
+      return fmt.Errorf("store.at.method: before, property \"%s\" is not a valid regex: %s", i.curFilter.Inject.Store.At.Property, err.Error())
+    }
+  }
 
 	for {
 		matchPosition := regExp.FindStringIndex(i.headerContent)
